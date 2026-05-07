@@ -1,0 +1,221 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  --bg-color: #050505;
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+  --accent: #1ed760;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --elevated-bg: rgba(255, 255, 255, 0.055);
+  --elevated-hover: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  --gradient-ambient: radial-gradient(circle at 12% 8%, rgba(30, 215, 96, 0.18), transparent 28%), radial-gradient(circle at 82% 4%, rgba(236, 72, 153, 0.14), transparent 28%), linear-gradient(145deg, #050505 0%, #0b1410 42%, #111016 100%);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] {
+  --bg-color: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent: #10b981;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --elevated-bg: rgba(0, 0, 0, 0.03);
+  --elevated-hover: rgba(0, 0, 0, 0.08);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.05);
+  --gradient-ambient: radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.08), transparent 28%), radial-gradient(circle at 82% 4%, rgba(236, 72, 153, 0.05), transparent 28%), linear-gradient(145deg, #f8fafc 0%, #f1f5f9 42%, #e2e8f0 100%);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.16);
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-main);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+@layer components {
+  .icon-button {
+    @apply grid h-11 w-11 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--elevated-bg)] text-[var(--text-muted)] transition duration-200 hover:bg-[var(--elevated-hover)] hover:text-[var(--text-main)] hover:shadow-glow active:scale-95;
+  }
+
+  .control-button {
+    @apply grid h-10 w-10 place-items-center rounded-full text-[var(--text-muted)] transition duration-200 hover:bg-[var(--elevated-hover)] hover:text-[var(--text-main)] active:scale-95;
+  }
+
+  .primary-button {
+    @apply inline-flex h-12 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-black text-black transition duration-200 hover:scale-[1.02] hover:shadow-glow active:scale-95 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .secondary-button {
+    @apply inline-flex h-11 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--text-main)] px-5 text-sm font-black text-[var(--bg-color)] transition duration-200 hover:scale-[1.02] hover:shadow-glow active:scale-95;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-[var(--text-muted)] transition duration-200 hover:bg-[var(--elevated-hover)] hover:text-[var(--text-main)];
+  }
+
+  .nav-item.active {
+    @apply bg-[var(--elevated-hover)] text-[var(--text-main)] shadow-glow;
+  }
+
+  .input {
+    @apply h-12 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--elevated-bg)] px-4 text-sm text-[var(--text-main)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--elevated-hover)] focus:shadow-glow;
+  }
+
+  .chip {
+    @apply shrink-0 rounded-full border border-[var(--border-color)] bg-[var(--elevated-bg)] px-4 py-2 text-sm font-bold text-[var(--text-muted)] transition duration-200 hover:border-[var(--accent)] hover:bg-[var(--elevated-hover)] hover:text-[var(--text-main)] active:scale-95;
+  }
+
+  .chip-active {
+    @apply border-[var(--accent)] bg-[var(--accent)] text-black shadow-glow hover:text-black;
+  }
+
+  .skeleton {
+    @apply rounded-lg bg-[var(--elevated-bg)];
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0.06) 25%,
+      rgba(255,255,255,0.13) 50%,
+      rgba(255,255,255,0.06) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+}
+
+.range {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--accent) var(--value), var(--border-color) var(--value));
+  cursor: pointer;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--text-main);
+  box-shadow: 0 0 0 6px var(--elevated-bg);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 8px var(--elevated-hover);
+}
+
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text-main);
+  box-shadow: 0 0 0 6px var(--elevated-bg);
+}
+
+.seek-range {
+  width: 100%;
+}
+
+.seek-range::-webkit-slider-thumb {
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.seek-range:hover::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.volume-range {
+  height: 5px;
+}
+
+/* Page-level fade-in for main content sections */
+.animate-fade-in {
+  animation: fadeIn 0.35s ease forwards;
+}
+
+/* Song row highlight transition */
+.song-row-active {
+  border-left: 3px solid var(--accent);
+  padding-left: 9px !important;
+}
+
+/* Waveform bars for now-playing in PlayerBar */
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+
+.waveform-bar {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 999px;
+  animation: equalizer 0.9s ease-in-out infinite;
+}
+
+.waveform-bar:nth-child(2) { animation-delay: 0.15s; }
+.waveform-bar:nth-child(3) { animation-delay: 0.3s; }
+.waveform-bar:nth-child(4) { animation-delay: 0.08s; }
+
+/* ── Keyframes — must be global for plain CSS classes to reference ── */
+
+@keyframes equalizer {
+  0%, 100% { transform: scaleY(0.35); }
+  50%       { transform: scaleY(1); }
+}
+
+@keyframes fadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0%   { opacity: 0; transform: translateY(18px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  0%   { opacity: 0; transform: translateX(100%); }
+  100% { opacity: 1; transform: translateX(0); }
+}
