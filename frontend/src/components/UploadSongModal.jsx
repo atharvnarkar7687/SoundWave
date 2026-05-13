@@ -127,7 +127,7 @@ export default function UploadSongModal({ isOpen, onClose, onSuccess }) {
             </div>
             <div>
               <h2 className="text-lg font-black text-white">Upload a Song</h2>
-              <p className="text-xs text-zinc-400">Add to Spotify Clone library</p>
+              <p className="text-xs text-zinc-400">Add to SoundWave library</p>
             </div>
           </div>
           <button

@@ -79,7 +79,7 @@ export default function Sidebar({
               <Music2 size={23} fill="currentColor" />
             </div>
             <div>
-              <p className="text-lg font-black text-[var(--text-main)]">Spotify Clone</p>
+              <p className="text-lg font-black text-[var(--text-main)]">SoundWave</p>
               <p className="text-xs text-[var(--text-muted)]">Music streaming app</p>
             </div>
           </div>
