@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./services/api";
 import { usePlayer } from "./context/PlayerContext";
@@ -14,6 +15,7 @@ import HomeDashboard from "./components/HomeDashboard";
 import ArtistPage from "./components/ArtistPage";
 import GenrePage from "./components/GenrePage";
 import BottomNav from "./components/BottomNav";
+import AIAssistant from "./components/AIAssistant";
 
 // ─── View types ─────────────────────────────────────────────────────────────
 // "home"      → HomeDashboard
@@ -22,6 +24,7 @@ import BottomNav from "./components/BottomNav";
 // "playlist"  → a specific playlist's songs
 // "artist"    → ArtistPage
 // "genre"     → GenrePage
+// "ai"        → Gemini AI Assistant
 
 export default function App() {
   const [songs, setSongs] = useState([]);
@@ -29,21 +32,29 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [artistFilter, setArtistFilter] = useState("");
   const [playableOnly, setPlayableOnly] = useState(false);
-  const [meta, setMeta] = useState({ total: 0, playable: 0, catalog: 0, artists: [], genres: [] });
+  const [meta, setMeta] = useState({
+    total: 0,
+    playable: 0,
+    catalog: 0,
+    artists: [],
+    genres: []
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // ── Phase 4: view state ───────────────────────────────────────────────────
-  // view: { type: "home"|"library"|"favorites"|"playlist"|"artist"|"genre", param?: string }
+  // View state
   const [view, setView] = useState({ type: "home" });
   const [activePlaylistId, setActivePlaylistId] = useState("");
 
   const [authOpen, setAuthOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [trending, setTrending] = useState([]);
-  const [theme, setTheme] = useState(() => localStorage.getItem("spotify-theme") || "dark");
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("spotify-theme") || "dark"
+  );
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   const player = usePlayer();
 
   useEffect(() => {
@@ -60,6 +71,7 @@ export default function App() {
     async function load() {
       try {
         setIsLoading(true);
+
         const [songData, playlistData, metaData] = await Promise.all([
           api.songs({
             search,
@@ -70,7 +82,9 @@ export default function App() {
           api.playlists(),
           api.songMeta()
         ]);
+
         if (!isMounted) return;
+
         setSongs(songData);
         setPlaylists(playlistData);
         setMeta(metaData);
@@ -83,6 +97,7 @@ export default function App() {
     }
 
     const timer = window.setTimeout(load, search ? 250 : 0);
+
     return () => {
       isMounted = false;
       window.clearTimeout(timer);
@@ -99,19 +114,33 @@ export default function App() {
     () => songs.filter((song) => player.favorites.includes(song.id)),
     [player.favorites, songs]
   );
-  const playableSongs = useMemo(() => songs.filter((s) => s.isPlayable), [songs]);
+
+  const playableSongs = useMemo(
+    () => songs.filter((song) => song.isPlayable),
+    [songs]
+  );
+
   const activePlaylist = useMemo(
-    () => playlists.find((p) => p.id === activePlaylistId || p.slug === activePlaylistId),
+    () =>
+      playlists.find(
+        (playlist) =>
+          playlist.id === activePlaylistId ||
+          playlist.slug === activePlaylistId
+      ),
     [activePlaylistId, playlists]
   );
+
   const topArtists = meta.artists.slice(0, 8);
   const genres = meta.genres || [];
 
   // ─── View navigation ──────────────────────────────────────────────────────
   function navigateTo(type, param) {
     setView({ type, param });
-    // Clear search when navigating
-    if (type !== "library") setSearch("");
+
+    if (type !== "library") {
+      setSearch("");
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -122,6 +151,8 @@ export default function App() {
       navigateTo("library");
     } else if (type === "favorites") {
       navigateTo("favorites");
+    } else if (type === "ai") {
+      navigateTo("ai");
     } else if (type === "genre") {
       navigateTo("genre", param);
     }
@@ -131,13 +162,19 @@ export default function App() {
     setActivePlaylistId(playlist.id);
     navigateTo("playlist", playlist.id);
     setIsSidebarOpen(false);
+
     window.setTimeout(() => {
-      document.getElementById("selected-playlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("selected-playlist")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   }
 
   function handlePlaylistCreated(newPlaylist) {
-    setPlaylists((prev) => [{ ...newPlaylist, songs: [] }, ...prev]);
+    setPlaylists((previous) => [
+      { ...newPlaylist, songs: [] },
+      ...previous
+    ]);
   }
 
   // When search is non-empty, show library view automatically
@@ -150,6 +187,7 @@ export default function App() {
   // ─── Render the correct main content ─────────────────────────────────────
   function renderMainContent() {
     if (isLoading) return <Skeleton />;
+
     if (error) {
       return (
         <div className="mb-6 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
@@ -168,6 +206,9 @@ export default function App() {
             onGenreClick={(genre) => navigateTo("genre", genre)}
           />
         );
+
+      case "ai":
+        return <AIAssistant />;
 
       case "artist":
         return (
@@ -201,18 +242,23 @@ export default function App() {
       case "playlist":
         return (
           <div className="animate-fade-in">
-            {/* Playlist selector */}
             <section className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.045] p-4 backdrop-blur-xl">
               <h2 className="mb-3 text-xl font-black">Playlists</h2>
+
               <PlaylistGrid
                 playlists={playlists}
                 songs={songs}
                 onOpenPlaylist={openPlaylist}
               />
             </section>
+
             {activePlaylist && (
               <div id="selected-playlist" className="animate-slide-up">
-                <SongList title={activePlaylist.name} songs={activePlaylist.songs} compact />
+                <SongList
+                  title={activePlaylist.name}
+                  songs={activePlaylist.songs}
+                  compact
+                />
               </div>
             )}
           </div>
@@ -231,17 +277,19 @@ export default function App() {
                     Filter artists, show playable tracks, and build a clean queue.
                   </p>
                 </div>
+
                 <button
                   className={`h-10 rounded-full px-4 text-sm font-bold transition active:scale-95 ${
                     playableOnly
                       ? "bg-emerald-400 text-black shadow-glow"
                       : "bg-white/10 text-zinc-200 hover:bg-white/15"
                   }`}
-                  onClick={() => setPlayableOnly((v) => !v)}
+                  onClick={() => setPlayableOnly((value) => !value)}
                 >
                   Playable only
                 </button>
               </div>
+
               <div className="flex gap-2 overflow-x-auto pb-1">
                 <button
                   className={`chip ${artistFilter === "" ? "chip-active" : ""}`}
@@ -249,10 +297,13 @@ export default function App() {
                 >
                   All artists
                 </button>
+
                 {topArtists.map((artist) => (
                   <button
                     key={artist}
-                    className={`chip ${artistFilter === artist ? "chip-active" : ""}`}
+                    className={`chip ${
+                      artistFilter === artist ? "chip-active" : ""
+                    }`}
                     onClick={() => setArtistFilter(artist)}
                   >
                     {artist}
@@ -262,39 +313,82 @@ export default function App() {
             </section>
 
             {/* Song sections */}
-            <PlaylistGrid playlists={playlists} songs={songs} onOpenPlaylist={openPlaylist} />
+            <PlaylistGrid
+              playlists={playlists}
+              songs={songs}
+              onOpenPlaylist={openPlaylist}
+            />
+
             {playableSongs.length > 0 && (
-              <SongList title="Ready to play" songs={playableSongs} compact />
+              <SongList
+                title="Ready to play"
+                songs={playableSongs}
+                compact
+              />
             )}
+
             {favoriteSongs.length > 0 && (
-              <SongList title="Favorites" songs={favoriteSongs} compact />
+              <SongList
+                title="Favorites"
+                songs={favoriteSongs}
+                compact
+              />
             )}
+
             <div className={search ? "animate-slide-up" : ""}>
               <SongList
                 title={search ? `Search results for "${search}"` : "All songs"}
                 songs={songs}
               />
             </div>
+
             {trending.length > 0 && !search && (
-              <SongList title="🔥 Trending Now" songs={trending} compact />
+              <SongList
+                title="🔥 Trending Now"
+                songs={trending}
+                compact
+              />
             )}
           </div>
         );
     }
   }
 
-  // ─── Page title for each view ──────────────────────────────────────────────
+  // ─── Page title for each view ─────────────────────────────────────────────
   function getPageTitle() {
     switch (view.type) {
-      case "home":      return { label: "Web Player", title: "Discover" };
-      case "library":   return { label: "Your Library", title: search ? `"${search}"` : "All Songs" };
-      case "favorites": return { label: "Collection", title: "Your Favorites" };
-      case "playlist":  return { label: "Playlist", title: activePlaylist?.name || "Playlist" };
-      case "artist":    return { label: "Artist", title: view.param };
-      case "genre":     return { label: "Genre", title: view.param };
-      default:          return { label: "Web Player", title: "Music Library" };
+      case "home":
+        return { label: "Web Player", title: "Discover" };
+
+      case "library":
+        return {
+          label: "Your Library",
+          title: search ? `"${search}"` : "All Songs"
+        };
+
+      case "favorites":
+        return { label: "Collection", title: "Your Favorites" };
+
+      case "playlist":
+        return {
+          label: "Playlist",
+          title: activePlaylist?.name || "Playlist"
+        };
+
+      case "artist":
+        return { label: "Artist", title: view.param };
+
+      case "genre":
+        return { label: "Genre", title: view.param };
+
+      case "ai":
+        return { label: "AI Assistant", title: "SoundWave AI" };
+
+      default:
+        return { label: "Web Player", title: "Music Library" };
     }
   }
+
   const pageTitle = getPageTitle();
 
   return (
@@ -319,9 +413,11 @@ export default function App() {
         <main className="min-w-0 flex-1 rounded-[28px] border border-[var(--border-color)] bg-[var(--elevated-bg)] shadow-[var(--glass-shadow)] backdrop-blur-2xl transition-colors duration-300">
           <Navbar
             search={search}
-            onSearch={(q) => {
-              setSearch(q);
-              if (q && view.type === "home") setView({ type: "library" });
+            onSearch={(query) => {
+              setSearch(query);
+              if (query && view.type === "home") {
+                setView({ type: "library" });
+              }
             }}
             onMenu={() => setIsSidebarOpen(true)}
             onAuth={() => setAuthOpen(true)}
@@ -329,50 +425,71 @@ export default function App() {
             activeView={view.type}
             onNavigate={navigateTo}
             theme={theme}
-            onThemeToggle={() => setTheme(t => t === "dark" ? "light" : "dark")}
+            onThemeToggle={() =>
+              setTheme((current) =>
+                current === "dark" ? "light" : "dark"
+              )
+            }
           />
 
           <div className="h-[calc(100vh-118px)] overflow-y-auto px-4 pb-8 pt-4 md:px-7">
-            {/* ── Page header (only for non-home views) ── */}
-            {view.type !== "home" && view.type !== "artist" && view.type !== "genre" && (
-              <section className="mb-6 overflow-hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--elevated-bg)] p-4 shadow-[var(--glass-shadow)] backdrop-blur-xl animate-fade-in transition-colors duration-300">
-                <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
-                  <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
-                      {pageTitle.label}
-                    </p>
-                    <h1 className="mt-1 text-2xl font-black text-[var(--text-main)] md:text-3xl">
-                      {pageTitle.title}
-                    </h1>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Metric label="Songs" value={meta.total} />
-                    <Metric label="Playable" value={meta.playable} />
-                    <Metric label="Artists" value={meta.artists?.length ?? 0} />
-                  </div>
-                </div>
-              </section>
-            )}
+            {/* Page header (hidden on Home, Artist, Genre and AI views) */}
+            {view.type !== "home" &&
+              view.type !== "artist" &&
+              view.type !== "genre" &&
+              view.type !== "ai" && (
+                <section className="mb-6 overflow-hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--elevated-bg)] p-4 shadow-[var(--glass-shadow)] backdrop-blur-xl animate-fade-in transition-colors duration-300">
+                  <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+                    <div>
+                      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
+                        {pageTitle.label}
+                      </p>
 
-            {/* ── Main content area ── */}
+                      <h1 className="mt-1 text-2xl font-black text-[var(--text-main)] md:text-3xl">
+                        {pageTitle.title}
+                      </h1>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <Metric label="Songs" value={meta.total} />
+                      <Metric label="Playable" value={meta.playable} />
+                      <Metric
+                        label="Artists"
+                        value={meta.artists?.length ?? 0}
+                      />
+                    </div>
+                  </div>
+                </section>
+              )}
+
+            {/* Main content area */}
             {renderMainContent()}
           </div>
         </main>
       </div>
 
-      <BottomNav 
-        activeView={view.type} 
-        onNavigate={navigateTo} 
-        onSearchClick={() => document.querySelector('input[placeholder="Search songs or artists"]')?.focus()} 
+      <BottomNav
+        activeView={view.type}
+        onNavigate={navigateTo}
+        onSearchClick={() =>
+          document
+            .querySelector('input[placeholder="Search songs or artists"]')
+            ?.focus()
+        }
       />
 
       <PlayerBar />
-      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+      />
+
       <UploadSongModal
         isOpen={uploadOpen}
         onClose={() => setUploadOpen(false)}
         onSuccess={() => {
-          setRefreshTrigger((t) => t + 1);
+          setRefreshTrigger((value) => value + 1);
           api.trending().then(setTrending).catch(() => {});
         }}
       />
@@ -383,8 +500,13 @@ export default function App() {
 function Metric({ label, value }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-center backdrop-blur-xl">
-      <p className="text-xl font-black text-white md:text-2xl">{value}</p>
-      <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">{label}</p>
+      <p className="text-xl font-black text-white md:text-2xl">
+        {value}
+      </p>
+
+      <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">
+        {label}
+      </p>
     </div>
   );
 }
